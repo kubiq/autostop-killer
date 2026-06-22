@@ -324,6 +324,25 @@ try:
         seg.SetStart(VEC(MM(a[0]), MM(a[1]))); seg.SetEnd(VEC(MM(b[0]), MM(b[1])))
         seg.SetLayer(pcbnew.Edge_Cuts); seg.SetWidth(MM(0.15)); board.Add(seg)
 
+    # ----- silkscreen art: a little car in the clear band above U1 -----
+    def silk_line(x1, y1, x2, y2, w=0.2):
+        s = pcbnew.PCB_SHAPE(board); s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(VEC(MM(x1), MM(y1))); s.SetEnd(VEC(MM(x2), MM(y2)))
+        s.SetLayer(pcbnew.F_SilkS); s.SetWidth(MM(w)); board.Add(s)
+
+    def silk_circle(cx, cy, r, w=0.2):
+        s = pcbnew.PCB_SHAPE(board); s.SetShape(pcbnew.SHAPE_T_CIRCLE)
+        s.SetCenter(VEC(MM(cx), MM(cy))); s.SetEnd(VEC(MM(cx + r), MM(cy)))
+        s.SetLayer(pcbnew.F_SilkS); s.SetWidth(MM(w)); board.Add(s)
+
+    cox, coy = 5.0, 9.2          # car origin (top-left of its 13.5 x 3.9 box)
+    body = [(0,3.0),(0,2.3),(1.5,2.3),(3.0,0.8),(6.5,0.8),
+            (8.5,2.3),(13.5,2.3),(13.5,3.0),(0,3.0)]
+    for a, b in zip(body, body[1:]):
+        silk_line(cox+a[0], coy+a[1], cox+b[0], coy+b[1])
+    silk_circle(cox+3.0,  coy+3.0, 0.85)   # rear wheel
+    silk_circle(cox+10.5, coy+3.0, 0.85)   # front wheel
+
     # ----- GND pour on B.Cu (saved UNFILLED; KiCad/`drc --refill-zones` fills it).
     #       In-script ZONE_FILLER.Fill segfaults standalone, so we skip it. -----
     gnd = get_net("GND")
