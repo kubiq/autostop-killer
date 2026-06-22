@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+
+# Editor local-history (contains its own nested git repo)
+.history/
+
+# KiCad user-local settings, backups, caches
+*.kicad_prl
+*-backups/
+fp-info-cache
+*-bak
+*.kicad_pcb-bak
+*.kicad_sch-bak
+_autosave-*
+*.lck
+
+# Generated / regenerable outputs — rebuild with `python3 gen.py` and kicad-cli.
+# (schematic + PCB sources ARE tracked; these are derived from them.)
+kicad/gerbers/
+kicad/sch_svg/
+*.net
+*.svg
+*.png
