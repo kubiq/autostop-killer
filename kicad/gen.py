@@ -343,6 +343,15 @@ try:
     silk_circle(cox+3.0,  coy+3.0, 0.85)   # rear wheel
     silk_circle(cox+10.5, coy+3.0, 0.85)   # front wheel
 
+    # signature in the open bottom-right area (right of Q1)
+    sig = pcbnew.PCB_TEXT(board)
+    sig.SetText("by Kubiq")
+    sig.SetLayer(pcbnew.F_SilkS)
+    sig.SetPosition(VEC(MM(29.0), MM(30.0)))
+    sig.SetTextSize(VEC(MM(0.9), MM(0.9)))
+    sig.SetTextThickness(MM(0.15))
+    board.Add(sig)
+
     # ----- GND pour on B.Cu (saved UNFILLED; KiCad/`drc --refill-zones` fills it).
     #       In-script ZONE_FILLER.Fill segfaults standalone, so we skip it. -----
     gnd = get_net("GND")
