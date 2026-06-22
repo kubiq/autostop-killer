@@ -106,7 +106,11 @@ ISG signal line to GND = one button "press". RESET/PB5 (pin 1) is left unconnect
 
 ---
 
-## 5. Firmware (ATtiny85, Arduino-style pseudocode)
+## 5. Firmware (ATtiny85)
+
+> Full compilable firmware lives in [`firmware/`](firmware/) — bare-metal C with a
+> Makefile (`autostop-killer.c`) plus an Arduino sketch alternative. Pseudocode below.
+
 
 ```c
 #define ISG_PRESS   0   // PB0 -> PhotoMOS/MOSFET

@@ -8,7 +8,7 @@ and **matches exactly** (6 nets, 8 components).
 | File | What it is |
 |---|---|
 | `autostop-killer.kicad_sch` | Schematic — opens in Eeschema |
-| `autostop-killer.kicad_pcb` | PCB — **fully routed**, 2-layer, 54×52 mm, GND pour on B.Cu |
+| `autostop-killer.kicad_pcb` | PCB — **fully routed**, 2-layer, **33×34 mm**, GND pour on B.Cu |
 | `autostop-killer.net` | Netlist (KiCad format) |
 | `bom.csv` | Bill of materials |
 | `gerbers/` | **Fab outputs** — Gerbers + `.drl` drill file (ready to send to a fab) |
@@ -34,8 +34,12 @@ ISG_SIGNAL J1.3  Q1.D
 ## PCB status
 - **Routed and DRC-clean: 0 violations, 0 unconnected** (verified with
   `kicad-cli pcb drc --refill-zones`).
-- 2 layers: signal tracks on **F.Cu**, full **GND pour on B.Cu**. All parts through-hole
-  except D1 (SMA). Board 54×52 mm (loosely packed — shrink in KiCad if you want smaller).
+- 2 layers: signal tracks on **F.Cu**, full **GND pour on B.Cu**. The ISG_SIGNAL return
+  runs on **B.Cu** (both its pads are through-hole) to keep the top side uncongested.
+  All parts through-hole except D1 (SMA).
+- **Compact: 33×34 mm**, packed to hide behind trim. Reference/value silk text is hidden
+  (the board is too small for legible designators); pin-1 / polarity / cathode markers
+  remain. Re-enable text per footprint in KiCad if you want it.
 - Gerbers + drill are in `gerbers/` — sendable to JLCPCB/PCBWay as-is.
 
 Verify / regenerate:

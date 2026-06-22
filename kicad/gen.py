@@ -232,29 +232,30 @@ print("wrote bom.csv")
 # centre mm, rotation deg. Passives vertical so signal pads face the routing
 # channel and GND pads face the pour. Signal flow L->R across the top.
 PLACE = {
-    "J1": (10, 16, 0),
-    "D1": (18, 16, 180),
-    "C1": (27, 16, 270),
-    "U2": (40, 14, 90),
-    "C2": (44, 27, 270),
-    "U1": (24, 30, 0),
-    "Q1": (40, 39, 0),
-    "R1": (24, 45, 0),
+    "J1": (2,  5,  0),
+    "D1": (8,  5,  180),
+    "C1": (15, 5,  270),
+    "U2": (22, 7,  90),
+    "C2": (28, 14, 270),
+    "U1": (8,  15, 0),
+    "Q1": (22, 26, 0),
+    "R1": (6,  30, 0),
 }
-BOARD = (0, 0, 54, 52)   # ox, oy, W, H
+BOARD = (0, 0, 33, 34)   # ox, oy, W, H  (snug — packed to hide in trim)
 
 # Signal routes as polylines. Each point is a pad ("ref","pad") or ("xy",x,y).
-# F.Cu, designed from the dumped pad coordinates to avoid foreign pads.
+# (net, width_mm, layer "F"/"B", points). Designed from the dumped pad coords.
 ROUTES = [
-    ("+12V_IGN", 0.5, [("J1","1"), ("D1","2")]),
-    # approach U2.3(V12, top pad) from the top — +5V/GND sit below it
-    ("V12",      0.5, [("D1","1"), ("C1","1"), ("xy",27,11.46), ("U2","3")]),
-    ("+5V",      0.5, [("U2","1"), ("xy",44,14), ("C2","1"), ("xy",31.62,27), ("U1","8")]),
-    # leave Q1.2 downward (Q1.1 GND sits to its left at y=39), then sweep to R1
-    ("ISG_DRIVE",0.4, [("U1","5"), ("xy",41.27,37.62), ("Q1","2"),
-                       ("xy",41.27,42), ("xy",24,42), ("R1","1")]),
-    # ISG_SIGNAL returns around the bottom/left board edge to J1.3
-    ("ISG_SIGNAL",0.4,[("Q1","3"), ("xy",42.54,49), ("xy",6,49), ("xy",6,21.08), ("J1","3")]),
+    ("+12V_IGN", 0.5, "F", [("J1","1"), ("D1","2")]),
+    # approach U2.3 (V12, top pad) from the left at its own y — +5V/GND sit below
+    ("V12",      0.5, "F", [("D1","1"), ("C1","1"), ("xy",15,4.46), ("U2","3")]),
+    ("+5V",      0.5, "F", [("U2","1"), ("C2","1"), ("U1","8")]),
+    # drop Q1.2 below the parts, then sweep left under R1 to R1.1
+    ("ISG_DRIVE",0.4, "F", [("U1","5"), ("xy",23.27,22.62), ("Q1","2"),
+                           ("xy",23.27,32), ("xy",6,32), ("R1","1")]),
+    # ISG_SIGNAL on the BOTTOM layer (both pads are THT) up the right side to J1.3,
+    # keeping the top layer uncongested
+    ("ISG_SIGNAL",0.4,"B", [("Q1","3"), ("xy",24.54,10.08), ("J1","3")]),
 ]
 
 try:
@@ -275,6 +276,9 @@ try:
         if fp is None:
             print("!! footprint load failed:", c["fp"]); continue
         fp.SetReference(c["ref"]); fp.SetValue(c["val"])
+        fp.Value().SetVisible(False)        # hide value + ref text — silk is tight
+        fp.Reference().SetVisible(False)    # on this small board; pin-1/polarity
+                                            # silk markers stay for assembly
         x, y, rot = PLACE[c["ref"]]
         fp.SetPosition(VEC(MM(x), MM(y)))
         if rot: fp.SetOrientationDegrees(rot)
@@ -301,14 +305,15 @@ try:
                       p.GetNetname(), pcbnew.ToMM(pp.x), pcbnew.ToMM(pp.y)))
         sys.exit(0)
 
-    # ----- signal routes on F.Cu (orthogonal, point-to-point with waypoints) -----
-    for netname, w, poly in ROUTES:
+    # ----- signal routes (orthogonal, point-to-point with waypoints) -----
+    for netname, w, lyr, poly in ROUTES:
         net = get_net(netname)
+        layer = pcbnew.F_Cu if lyr == "F" else pcbnew.B_Cu
         pts = [point(p) for p in poly]
         for a, b in zip(pts, pts[1:]):
             elbow = VEC(b.x, a.y)              # horizontal-first L
-            if a.x != b.x: track(net, a, elbow, pcbnew.F_Cu, w)
-            if elbow.y != b.y: track(net, elbow, b, pcbnew.F_Cu, w)
+            if a.x != b.x: track(net, a, elbow, layer, w)
+            if elbow.y != b.y: track(net, elbow, b, layer, w)
 
     # ----- board outline -----
     ox, oy, W, H = BOARD

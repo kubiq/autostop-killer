@@ -2,6 +2,10 @@
 __pycache__/
 *.pyc
 
+# Firmware build outputs
+*.elf
+*.hex
+
 # Editor local-history (contains its own nested git repo)
 .history/
 
