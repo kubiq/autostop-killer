@@ -1,0 +1,50 @@
+# autostop-killer
+
+A tiny ATtiny85 module that automatically defeats the **ISG** (Idle Stop & Go) auto
+start-stop system on a **Hyundai i30N (2023 FL / PD facelift)**. Each time you start the
+car it waits a few seconds, then electronically "presses" the factory ISG OFF button once —
+so start-stop defaults to **off** every drive, with no button pressing.
+
+Unplug the module and the car behaves 100% stock.
+
+> ⚠️ **Disclaimer**
+> This is an auto start-stop **defeat device** for personal use on your own vehicle.
+> It changes how your car's ISG system behaves and may affect emissions behaviour, fuel
+> economy figures, or warranty. You install and use it **entirely at your own risk** — check
+> your local regulations first. The authors accept no liability (see [LICENSE](LICENSE)).
+>
+> **Status: design only — not yet built or tested in a vehicle.** The schematic and PCB are
+> complete and pass KiCad DRC (0 violations), and the firmware compiles against standard
+> avr-libc, but nothing here has been physically assembled or road-tested. Verify the ISG
+> button wiring with a multimeter before connecting anything.
+
+## How it works
+The i30N's ISG button is a momentary switch that pulls a ~5 V signal line to ground, and the
+car resets ISG to **on** every start. The device is powered from ignition-switched 12 V, so
+each key-on = one boot: wait ~6 s, pulse a MOSFET to ground the ISG signal for ~0.7 s (= one
+button press), then sleep until the key is turned off.
+
+## What's here
+| Path | Contents |
+|---|---|
+| [`PLAN.md`](PLAN.md) | Full design: approach, BOM, schematic, theory |
+| [`INSTALL.md`](INSTALL.md) | How to wire it into the car (tap points, connectors) |
+| [`firmware/`](firmware/) | ATtiny85 firmware — bare-metal C + Makefile, and an Arduino sketch |
+| [`kicad/`](kicad/) | KiCad 10 schematic + routed PCB (33×34 mm, 2-layer), BOM, generator |
+
+## Quick specs
+- **MCU:** ATtiny85 @ 1 MHz (internal RC)
+- **Board:** 33 × 34 mm, 2-layer, mostly through-hole (one SMA diode) — small enough to hide in trim
+- **Parts:** ATtiny85, 78L05, 2N7000, SS34, caps + resistor, 3-pin connector (8 parts on board) + an inline 1 A fuse
+- Reverse-polarity protected; runs off switched 12 V
+
+## Building it
+- **PCB/Gerbers:** open `kicad/autostop-killer.kicad_pcb`, or regenerate everything with
+  `python3 kicad/gen.py` (needs KiCad 10). Gerbers aren't committed — export them from the
+  board (`kicad-cli pcb export gerbers ...`).
+- **Firmware:** `cd firmware && make` (needs `avr-gcc`/`avrdude`). See
+  [`firmware/README.md`](firmware/README.md) for flashing and fuses.
+
+## License
+[MIT](LICENSE) © Kubiq
+</content>
