@@ -21,8 +21,9 @@ _autosave-*
 
 # Generated / regenerable outputs — rebuild with `python3 gen.py` and kicad-cli.
 # (schematic + PCB sources ARE tracked; these are derived from them.)
+# Scratch renders live in kicad/; curated showcase images in docs/ ARE tracked.
 kicad/gerbers/
 kicad/sch_svg/
+kicad/*.svg
+kicad/*.png
 *.net
-*.svg
-*.png

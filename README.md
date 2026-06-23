@@ -7,6 +7,12 @@ so start-stop defaults to **off** every drive, with no button pressing.
 
 Unplug the module and the car behaves 100% stock.
 
+| Top (silkscreen) | Bottom (ground pour) |
+|:---:|:---:|
+| ![PCB top](docs/pcb-3d.png) | ![PCB bottom](docs/pcb-3d-bottom.png) |
+
+*33 × 34 mm, 2-layer, packed to hide behind the trim.*
+
 > ⚠️ **Disclaimer**
 > This is an auto start-stop **defeat device** for personal use on your own vehicle.
 > It changes how your car's ISG system behaves and may affect emissions behaviour, fuel
