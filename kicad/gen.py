@@ -84,7 +84,7 @@ COMPS = [
     C("MCU_Microchip_ATtiny", "ATtiny85-20P", "U1", "ATtiny85-20PU",
       "Package_DIP:DIP-8_W7.62mm", (0,0),
       {"8": "+5V", "4": "GND", "5": "ISG_DRIVE"}),
-    C("Transistor_FET", "2N7000", "Q1", "2N7000", "Package_TO_SOT_THT:TO-92_Inline", (0,0),
+    C("Transistor_FET", "BS170", "Q1", "BS170", "Package_TO_SOT_THT:TO-92_Inline", (0,0),
       {"@G": "ISG_DRIVE", "@D": "ISG_SIGNAL", "@S": "GND"}),
     C("Device", "R", "R1", "100k", RES_FP, (0,0),
       {"1": "ISG_DRIVE", "2": "GND"}),
@@ -254,8 +254,8 @@ ROUTES = [
     ("ISG_DRIVE",0.4, "F", [("U1","5"), ("xy",23.27,22.62), ("Q1","2"),
                            ("xy",23.27,32), ("xy",6,32), ("R1","1")]),
     # ISG_SIGNAL on the BOTTOM layer (both pads are THT) up the right side to J1.3,
-    # keeping the top layer uncongested
-    ("ISG_SIGNAL",0.4,"B", [("Q1","3"), ("xy",24.54,10.08), ("J1","3")]),
+    # keeping the top layer uncongested. BS170 drain = pad 1 (at x=22).
+    ("ISG_SIGNAL",0.4,"B", [("Q1","1"), ("xy",22,10.08), ("J1","3")]),
 ]
 
 try:

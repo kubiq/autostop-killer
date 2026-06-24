@@ -40,8 +40,8 @@ button press), then sleep until the key is turned off.
 
 ## Quick specs
 - **MCU:** ATtiny85 @ 1 MHz (internal RC)
-- **Board:** 33 × 34 mm, 2-layer, mostly through-hole (one SMA diode) — small enough to hide in trim
-- **Parts:** ATtiny85, 78L05, 2N7000, SS34, caps + resistor, 3-pin connector (8 parts on board) + an inline 1 A fuse
+- **Board:** 33 × 34 mm, 2-layer, mostly through-hole (one SMB diode) — small enough to hide in trim
+- **Parts:** ATtiny85, 78L05, BS170, SS34, caps + resistor, 3-pin connector (8 parts on board) + an inline 1 A fuse
 - Reverse-polarity protected; runs off switched 12 V
 
 ## Building it

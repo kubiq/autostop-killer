@@ -42,8 +42,8 @@ design.
 |---|---|---|
 | U1 | **ATtiny85** (DIP-8) | ATtiny13A / ATtiny202 also fine. Internal reset pull-up used (no external R) |
 | U2 | **78L05** (TO-92) | 12 V → 5 V; rated to 30 V input |
-| Q1 | **2N7000** N-ch MOSFET (TO-92) | The button switch. Low-side: drain=ISG signal, source=GND, gate=PB0 |
-| D1 | Schottky **SS34** (SMA) | Reverse-polarity protection (series in +12 V) |
+| Q1 | **BS170** N-ch MOSFET (TO-92) | The button switch. Low-side: drain=ISG signal, source=GND, gate=PB0 |
+| D1 | Schottky **SS34** (SMB) | Reverse-polarity protection (series in +12 V) |
 | C1 | 100 µF / 35 V electrolytic | Bulk; rides through the cranking voltage dip |
 | C2 | 100 nF | ATtiny VCC decoupling |
 | R1 | 100 kΩ | Gate pull-down — holds Q1 off during the ~0.1 s boot |
@@ -93,7 +93,7 @@ The MOSFET Q1 bridges **ISG_SIGNAL → GND**, exactly mimicking a button press.
  GND ──────────────────────────┴───────────┴── U1 GND (pin 4)
 
    U1 ATtiny85
-   PB0 (pin 5) ──┬──── Gate  Q1 (2N7000)
+   PB0 (pin 5) ──┬──── Gate  Q1 (BS170)
                  │          Q1 Drain ── ISG_SIGNAL  (to button signal wire)
               [R1 100k]     Q1 Source ─ GND
                  │

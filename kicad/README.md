@@ -52,7 +52,7 @@ Optional polish (in KiCad, not required): tighten placement, tidy schematic labe
 positions (connectivity is already correct), add mounting holes / silkscreen text.
 
 ## Notes / substitutions
-- **K1 was dropped**; the button switch is now **Q1 = 2N7000** (low-side N-MOSFET).
+- **K1 was dropped**; the button switch is now **Q1 = BS170** (low-side N-MOSFET).
 - **F1 (1 A fuse) is off-board** — put it inline on the +12 V tap wire, not on the PCB.
 - Regenerate everything with `python3 gen.py` after editing the netlist in `gen.py`.
 - The `PROPERTY_ENUM` asserts printed by `kicad-cli`/`pcbnew` are a harmless KiCad 10
