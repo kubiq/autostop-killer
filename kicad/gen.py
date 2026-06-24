@@ -73,7 +73,7 @@ COMPS = [
     C("Connector_Generic", "Conn_01x03", "J1", "12V/GND/ISG",
       "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", (0,0),
       {"1": "+12V_IGN", "2": "GND", "3": "ISG_SIGNAL"}),
-    C("Device", "D", "D1", "SS34", "Diode_SMD:D_SMA", (0,0),
+    C("Device", "D", "D1", "SS34", "Diode_SMD:D_SMB", (0,0),
       {"@A": "+12V_IGN", "@K": "V12"}),
     C("Regulator_Linear", "L78L05_TO92", "U2", "L78L05", "Package_TO_SOT_THT:TO-92_Inline", (0,0),
       {"@VI": "V12", "@GND": "GND", "@VO": "+5V"}),
@@ -232,8 +232,8 @@ print("wrote bom.csv")
 # centre mm, rotation deg. Passives vertical so signal pads face the routing
 # channel and GND pads face the pour. Signal flow L->R across the top.
 PLACE = {
-    "J1": (2,  5,  0),
-    "D1": (8,  5,  180),
+    "J1": (1.5, 5,  0),
+    "D1": (7.5, 5,  180),
     "C1": (15, 5,  270),
     "U2": (22, 7,  90),
     "C2": (28, 14, 270),
