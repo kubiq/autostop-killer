@@ -24,6 +24,39 @@ make flash  PROGRAMMER=usbasp
 Programmers: `usbasp`, `usbtiny`, or `stk500v1` for Arduino-as-ISP
 (`make flash PROGRAMMER=stk500v1 PORT=/dev/ttyUSB0`).
 
+## Flashing with a SparkFun "Beefy 3" (FT231X) — no dedicated programmer
+FTDI chips can bit-bang ISP, so the Beefy 3 alone can program the ATtiny. The repo
+ships `ftdi.conf` + `make` targets for it.
+
+**Wiring — Beefy 3 6-pin header → ATtiny85:**
+| Beefy 3 | ATtiny85 pin |
+|---|---|
+| DTR | 1 (RESET) |
+| TXO | 7 (SCK) |
+| RXI | 5 (MOSI) |
+| CTS | 6 (MISO) |
+| VCC | 8 (VCC) |
+| GND | 4 (GND) |
+
+**Steps:**
+```bash
+cd firmware
+sudo modprobe -r ftdi_sio          # free the FTDI so libftdi can claim it (once)
+make
+sudo make fuses-ftdi               # one-time: 1 MHz + BOD 2.7 V
+sudo make flash-ftdi
+```
+
+**Gotchas (these bite everyone):**
+- The `ftdi_sio` kernel driver grabs the FTDI (creates `/dev/ttyUSB*`); avrdude can't
+  use it until you unload it (`modprobe -r ftdi_sio`), hence `sudo`.
+- If avrdude errors on `sdo`/`sdi` in `ftdi.conf`, your avrdude is 6.x → change those
+  to `mosi = 1;` / `miso = 3;`.
+- Bit-bang is slow and FT-X support varies by avrdude version — if it won't sync,
+  recheck wiring and that `ftdi_sio` is unloaded. (Untested on this machine.)
+- If it fights you, **Arduino-as-ISP** (any Uno/Nano) via `PROGRAMMER=stk500v1` is the
+  reliable fallback.
+
 ## ISP wiring (ATtiny85 DIP-8 → programmer)
 | ATtiny pin | Signal | Programmer |
 |---|---|---|

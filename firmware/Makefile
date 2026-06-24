@@ -1,8 +1,9 @@
 # autostop-killer firmware — ATtiny85
 #
 #   make            build the .hex
-#   make flash      upload via ISP programmer
+#   make flash      upload via ISP programmer (USBasp/usbtiny/Arduino-as-ISP)
 #   make fuses      set fuses (1 MHz internal + BOD @ 2.7 V)
+#   make flash-ftdi / fuses-ftdi   program with a SparkFun Beefy 3 (FT231X) bit-bang
 #   make clean
 #
 # Set PROGRAMMER to your ISP: usbasp | usbtiny | stk500v1 (Arduino-as-ISP) | ...
@@ -48,7 +49,17 @@ flash: $(TARGET).hex
 fuses:
 	$(AVRDUDE) -U lfuse:w:0x62:m -U hfuse:w:0xDD:m -U efuse:w:0xFF:m
 
+# --- SparkFun Beefy 3 (FT231X) bit-bang ISP — no dedicated programmer needed ---
+# First (once per session): sudo modprobe -r ftdi_sio   (frees the FTDI for libftdi)
+FTDI = avrdude -C +ftdi.conf -c beefy3 -p t85
+
+flash-ftdi: $(TARGET).hex
+	$(FTDI) -U flash:w:$(TARGET).hex:i
+
+fuses-ftdi:
+	$(FTDI) -U lfuse:w:0x62:m -U hfuse:w:0xDD:m -U efuse:w:0xFF:m
+
 clean:
 	rm -f $(TARGET).elf $(TARGET).hex
 
-.PHONY: all flash fuses clean
+.PHONY: all flash fuses flash-ftdi fuses-ftdi clean
