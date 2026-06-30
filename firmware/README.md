@@ -24,9 +24,40 @@ make flash  PROGRAMMER=usbasp
 Programmers: `usbasp`, `usbtiny`, or `stk500v1` for Arduino-as-ISP
 (`make flash PROGRAMMER=stk500v1 PORT=/dev/ttyUSB0`).
 
-## Flashing with a SparkFun "Beefy 3" (FT231X) — no dedicated programmer
-FTDI chips can bit-bang ISP, so the Beefy 3 alone can program the ATtiny. The repo
-ships `ftdi.conf` + `make` targets for it.
+## Flashing with an Arduino Uno/Nano (recommended) — "Arduino as ISP"
+Reliable and needs no extra hardware beyond the Arduino.
+
+1. **Upload the ArduinoISP sketch** to the Uno: Arduino IDE → File → Examples →
+   *11.ArduinoISP → ArduinoISP* → Upload.
+2. **Wire Uno → ATtiny85:**
+   | Uno | ATtiny85 pin |
+   |---|---|
+   | D13 (SCK) | 7 (PB2) |
+   | D12 (MISO) | 6 (PB1) |
+   | D11 (MOSI) | 5 (PB0) |
+   | D10 | 1 (RESET) |
+   | 5V | 8 (VCC) |
+   | GND | 4 (GND) |
+   | **10 µF cap: Uno RESET → GND** (+ on RESET) | — keeps the Uno from auto-resetting |
+3. **Find the port:** `ls /dev/ttyACM* /dev/ttyUSB*` (genuine Uno = `ttyACM0`,
+   CH340 clone = `ttyUSB0`).
+4. **Flash:**
+   ```bash
+   make
+   make fuses PROGRAMMER=stk500v1 PORT=/dev/ttyACM0    # one-time: 1 MHz + BOD 2.7 V
+   make flash PROGRAMMER=stk500v1 PORT=/dev/ttyACM0
+   ```
+   (The `10 µF cap` is essential — add it *after* uploading ArduinoISP; remove it if you
+   ever need to re-upload a sketch to the Uno.)
+
+## Flashing with a SparkFun "Beefy 3" (FT231X) — ⚠️ does NOT work
+> **Tested and failed.** avrdude's FTDI bit-bang is built for the **FT232R**; the
+> **FT231X** (FT-X series) in the Beefy 3 won't initialise ("device not responding to
+> program enable") even with confirmed-good wiring and both reset polarities. Use the
+> Arduino-as-ISP method above (or a USBasp) instead. The `ftdi.conf` + `*-ftdi` make
+> targets below are kept only for reference / a possible future avrdude FT-X fix.
+
+FTDI chips can bit-bang ISP, so in principle the Beefy 3 alone could program the ATtiny.
 
 **Wiring — Beefy 3 6-pin header → ATtiny85:**
 | Beefy 3 | ATtiny85 pin |
