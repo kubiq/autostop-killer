@@ -1,101 +1,125 @@
 #!/usr/bin/env python3
-"""Compact perfboard soldering layout for autostop-killer (15x8 holes, 2.54mm)."""
+"""Precise, crossing-free perfboard placement layout for autostop-killer.
+Verified planar: +5V bare-wire rail (top), GND bare-wire rail (middle),
+ISG insulated jumper as a bus along the bottom; every other net dodges the
+rail ends so NO two wires cross."""
 
-P = 46
-COLS, ROWS = 15, 8
-MARGIN = 62
-W = MARGIN*2 + (COLS-1)*P
-H = MARGIN*2 + (ROWS-1)*P + 60
+P = 54
+COLS, ROWS = 24, 13
+ML, MT = 78, 66
+W = ML*2 + (COLS-1)*P
+H = MT + (ROWS-1)*P + 96          # + legend band
 
-def x(c): return MARGIN + (c-1)*P
-def y(r): return MARGIN + (r-1)*P
+def x(c): return ML + (c-1)*P
+def y(r): return MT + (r-1)*P
 
-C_GND="#111111"; C_12V="#e8820c"; C_VBAT="#8a5a2b"; C_5V="#d11d1d"; C_SIG="#1560d0"; C_GATE="#1a9e3b"
-
-J1_12V=(1,2); J1_GND=(1,4); J1_SIG=(1,6)
-D1_A=(2,2); D1_K=(4,2)
-C1_P=(3,3); C1_N=(3,4)
-U2_OUT=(5,2); U2_GND=(6,2); U2_IN=(7,2)
-P1=(8,3);P2=(8,4);P3=(8,5);P4=(8,6)
-P8=(11,3);P7=(11,4);P6=(11,5);P5=(11,6)
-C2_P=(12,3); C2_N=(12,4)
-Q_D=(13,6); Q_G=(14,6); Q_S=(15,6)
-R1_T=(14,7); R1_B=(14,8)
+C_GND="#141414"; C_12V="#e8820c"; C_VBAT="#8a5a2b"; C_5V="#d11d1d"; C_SIG="#1560d0"; C_GATE="#159b3b"
 
 svg=[]; add=svg.append
 add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" font-family="monospace">')
-add(f'<rect width="{W}" height="{H}" fill="#f7f7f2"/>')
-add(f'<rect x="{x(1)-24}" y="{y(1)-24}" width="{(COLS-1)*P+48}" height="{(ROWS-1)*P+48}" rx="14" fill="#1f7a3d" opacity="0.12" stroke="#1f7a3d" stroke-width="2"/>')
+add(f'<rect width="{W}" height="{H}" fill="#f6f6f0"/>')
+# board
+add(f'<rect x="{x(1)-30}" y="{y(1)-30}" width="{(COLS-1)*P+60}" height="{(ROWS-1)*P+60}" rx="16" '
+    f'fill="#12703a" opacity="0.12" stroke="#12703a" stroke-width="2"/>')
 for c in range(1,COLS+1):
     for r in range(1,ROWS+1):
-        add(f'<circle cx="{x(c)}" cy="{y(r)}" r="7" fill="#fff" stroke="#b9b9ad" stroke-width="2"/>')
+        add(f'<circle cx="{x(c)}" cy="{y(r)}" r="7.5" fill="#fbfbf6" stroke="#b7b7ab" stroke-width="2"/>')
 
-def wire(a,b,color,w=6):
-    add(f'<line x1="{x(a[0])}" y1="{y(a[1])}" x2="{x(b[0])}" y2="{y(b[1])}" stroke="{color}" stroke-width="{w}" stroke-linecap="round"/>')
-def polyp(pts,color,w=6):
-    s=" ".join(f"{px},{py}" for px,py in pts)
+def polyc(cells,color,w=7):
+    s=" ".join(f"{x(c)},{y(r)}" for c,r in cells)
     add(f'<polyline points="{s}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
-def pad(p,color):
-    add(f'<circle cx="{x(p[0])}" cy="{y(p[1])}" r="10" fill="{color}"/>')
-    add(f'<circle cx="{x(p[0])}" cy="{y(p[1])}" r="4" fill="#fff"/>')
+def rail(c1,c2,r,color):
+    add(f'<line x1="{x(c1)}" y1="{y(r)}" x2="{x(c2)}" y2="{y(r)}" stroke="{color}" stroke-width="11" stroke-linecap="round"/>')
+def pad(c,r,color):
+    add(f'<circle cx="{x(c)}" cy="{y(r)}" r="11" fill="{color}"/><circle cx="{x(c)}" cy="{y(r)}" r="4.5" fill="#fff"/>')
+def npad(c,r):  # unconnected socket pad
+    add(f'<circle cx="{x(c)}" cy="{y(r)}" r="9" fill="#8b8b80"/><circle cx="{x(c)}" cy="{y(r)}" r="3.5" fill="#fff"/>')
+def lbl(c,r,t,dx=0,dy=0,size=12,color="#111",anchor="start",weight="bold"):
+    add(f'<text x="{x(c)+dx}" y="{y(r)+dy}" font-size="{size}" fill="{color}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
 
-# rails
-add(f'<line x1="{x(1)}" y1="{y(8)}" x2="{x(15)}" y2="{y(8)}" stroke="{C_GND}" stroke-width="10" stroke-linecap="round"/>')
-add(f'<text x="{x(1)}" y="{y(8)+34}" fill="{C_GND}" font-size="17" font-weight="bold">GND rail — bare wire along bottom row</text>')
-add(f'<line x1="{x(5)}" y1="{y(1)}" x2="{x(11)}" y2="{y(1)}" stroke="{C_5V}" stroke-width="10" stroke-linecap="round"/>')
-add(f'<text x="{x(5)}" y="{y(1)-16}" fill="{C_5V}" font-size="17" font-weight="bold">+5V rail — bare wire</text>')
+# ---------- bare-wire rails ----------
+rail(11,18,3,C_5V);  add(f'<text x="{x(11)}" y="{y(3)-16}" font-size="14" fill="{C_5V}" font-weight="bold">+5&#8202;V rail — bare wire</text>')
+rail(2,22,10,C_GND); add(f'<text x="{x(2)}" y="{y(10)+30}" font-size="14" fill="{C_GND}" font-weight="bold">GND rail — bare wire</text>')
 
-# nets
-wire(J1_12V,D1_A,C_12V)
-wire(D1_K,C1_P,C_VBAT); wire(D1_K,U2_IN,C_VBAT)
-wire(U2_OUT,(5,1),C_5V); wire(P8,(11,1),C_5V); wire(C2_P,P8,C_5V)
-for p in [J1_GND,C1_N,U2_GND,P4,C2_N,Q_S]:
-    wire(p,(p[0],8),C_GND)
-# gate: PB0 -> row7 -> R1 top(=gate node); Q gate -> R1 top
-polyp([(x(11),y(6)),(x(11),y(7)),(x(14),y(7))],C_GATE)
-wire(Q_G,R1_T,C_GATE)
-# ISG signal: drain -> mid-channel (below row7) -> across -> up to J1
-yc=y(7)+16
-polyp([(x(13),y(6)),(x(13),yc),(x(1),yc),(x(1),y(6))],C_SIG)
+# ---------- net jumpers (drawn under component bodies) ----------
+# +12V
+polyc([(2,5),(4,5)],C_12V)
+# VBAT
+polyc([(5,5),(9,5)],C_VBAT)
+# +5V risers
+polyc([(11,5),(11,3)],C_5V); polyc([(13,4),(13,3)],C_5V); polyc([(18,5),(18,3)],C_5V)
+# GND drops
+for cells in [[(2,7),(2,10)],[(7,7),(7,10)],[(10,5),(10,10)],[(13,6),(13,10)],[(15,8),(15,10)],[(22,8),(22,10)]]:
+    polyc(cells,C_GND)
+# GATE : PB0(18,8) -> (19,8)->(19,7)-> gate(22,7);  R1 tap (20,7)->(20,8)
+polyc([(18,8),(19,8),(19,7),(22,7)],C_GATE)
+polyc([(20,7),(20,8)],C_GATE)
+# ISG : J1(2,6)->around left col1 -> bottom row12 -> up col23 -> drain(22,6)
+polyc([(2,6),(1,6),(1,12),(23,12),(23,6),(22,6)],C_SIG)
 
-# bodies
-add(f'<rect x="{x(1)-17}" y="{y(2)-17}" width="34" height="{4*P}" rx="6" fill="none" stroke="#444" stroke-width="2"/>')
-add(f'<text x="{x(1)-40}" y="{y(2)-24}" font-size="15" fill="#333">J1</text>')
-add(f'<rect x="{x(2)-8}" y="{y(2)-17}" width="{2*P+16}" height="34" rx="4" fill="#222"/>')
-add(f'<rect x="{x(4)-7}" y="{y(2)-17}" width="9" height="34" fill="#ccc"/>')
-add(f'<text x="{x(2)-4}" y="{y(2)-26}" font-size="14" fill="#222">D1 SS34</text>')
-add(f'<circle cx="{x(3)}" cy="{(y(3)+y(4))/2}" r="28" fill="#2a3a8a" opacity="0.85"/>')
-add(f'<text x="{x(3)-22}" y="{(y(3)+y(4))/2+50}" font-size="13" fill="#2a3a8a">C1 100µF</text>')
-add(f'<path d="M {x(5)-16} {y(2)} A 34 34 0 0 1 {x(7)+16} {y(2)} Z" fill="#333" opacity="0.85"/>')
-add(f'<text x="{x(5)-6}" y="{y(2)-26}" font-size="14" fill="#333">U2 78L05</text>')
-add(f'<text x="{x(5)-8}" y="{y(2)+38}" font-size="12" fill="#333">O   G   I</text>')
-add(f'<rect x="{x(8)-16}" y="{y(3)-17}" width="{3*P+32}" height="{3*P+34}" rx="6" fill="#111" opacity="0.85"/>')
-add(f'<path d="M {(x(8)+x(11))/2-13} {y(3)-17} a 13 13 0 0 0 26 0" fill="#f7f7f2"/>')
-add(f'<circle cx="{x(8)-5}" cy="{y(3)-5}" r="4" fill="#fff"/>')
-add(f'<text x="{(x(8)+x(11))/2-30}" y="{(y(4)+y(5))/2+5}" font-size="14" fill="#fff">ATtiny85</text>')
-add(f'<rect x="{x(12)-15}" y="{(y(3)+y(4))/2-15}" width="30" height="30" rx="8" fill="#c98a2b"/>')
-add(f'<text x="{x(12)+18}" y="{(y(3)+y(4))/2+5}" font-size="13" fill="#a06a10">C2 100nF</text>')
-add(f'<path d="M {x(13)-16} {y(6)} A 34 34 0 0 1 {x(15)+16} {y(6)} Z" fill="#333" opacity="0.85"/>')
-add(f'<text x="{x(13)-6}" y="{y(6)-26}" font-size="14" fill="#333">Q1 BS170</text>')
-add(f'<text x="{x(13)-8}" y="{y(6)+38}" font-size="12" fill="#333">D   G   S</text>')
-add(f'<rect x="{x(14)-9}" y="{y(7)-8}" width="18" height="{P+16}" rx="6" fill="#d8c48a" stroke="#8a6d20"/>')
-add(f'<text x="{x(14)+16}" y="{(y(7)+y(8))/2+2}" font-size="13" fill="#7a5c10">R1 100k</text>')
+# ---------- component bodies (semi-transparent so wiring shows) ----------
+def to92_up(cc,rr,rad=1.05):  # horizontal TO-92, flat at bottom (legs down to pads)
+    cx,cy=x(cc),y(rr)
+    add(f'<path d="M {cx-rad*P} {cy} A {rad*P} {rad*P} 0 0 1 {cx+rad*P} {cy} Z" fill="#3b3b3b" opacity="0.82"/>')
+def to92_left(cc,rr,rad=1.0):  # vertical TO-92, flat at right (legs right to pads)
+    cx,cy=x(cc),y(rr)
+    add(f'<path d="M {cx} {cy-rad*P} A {rad*P} {rad*P} 0 0 0 {cx} {cy+rad*P} Z" fill="#3b3b3b" opacity="0.82"/>')
 
-for p,col in [(J1_12V,C_12V),(D1_A,C_12V),(D1_K,C_VBAT),(C1_P,C_VBAT),(U2_IN,C_VBAT),
-              (U2_OUT,C_5V),(P8,C_5V),(C2_P,C_5V),
-              (J1_GND,C_GND),(C1_N,C_GND),(U2_GND,C_GND),(P4,C_GND),(C2_N,C_GND),(Q_S,C_GND),(R1_B,C_GND),
-              (P5,C_GATE),(Q_G,C_GATE),(R1_T,C_GATE),(Q_D,C_SIG),(J1_SIG,C_SIG)]:
-    pad(p,col)
-labels={J1_12V:"+12V",J1_GND:"GND",J1_SIG:"ISG",P4:"4 GND",P5:"5 PB0",P8:"8 VCC",
-        Q_D:"D",Q_G:"G",Q_S:"S",U2_IN:"IN",U2_OUT:"OUT"}
-for p,t in labels.items():
-    add(f'<text x="{x(p[0])+12}" y="{y(p[1])-11}" font-size="11" fill="#000">{t}</text>')
+# J1 header
+add(f'<rect x="{x(2)-20}" y="{y(5)-20}" width="40" height="{2*P+40}" rx="6" fill="#2b2b2b" opacity="0.8"/>')
+lbl(2,5,"J1",-46,-26,15,"#111")
+# D1 SMB (bridges cols4-5)
+add(f'<rect x="{x(4)-14}" y="{y(5)-15}" width="{P+28}" height="30" rx="4" fill="#232323" opacity="0.9"/>')
+add(f'<rect x="{x(5)-9}" y="{y(5)-15}" width="10" height="30" fill="#cfcfcf"/>')  # cathode band
+lbl(4,5,"D1 SS34",-8,-24,12,"#333")
+# C1 electrolytic (pads 7,5 + / 7,7 -)
+cx,cy=x(7),(y(5)+y(7))/2
+add(f'<line x1="{cx}" y1="{y(5)}" x2="{cx}" y2="{y(7)}" stroke="#555" stroke-width="3"/>')  # legs
+add(f'<circle cx="{cx}" cy="{cy}" r="{0.86*P}" fill="#26408f" opacity="0.9"/>')
+add(f'<path d="M {cx-0.86*P} {cy} A {0.86*P} {0.86*P} 0 0 0 {cx+0.86*P} {cy} Z" fill="#16266a" opacity="0.92"/>')  # - half
+lbl(7,5,"+",-4,-15,15,"#dfe6ff","middle"); lbl(7,7,"C1 100µF",-6,44,12,"#26408f","middle")
+# U2 78L05 TO-92 (pads 9,10,11 row5)
+to92_up(10,5); lbl(10,4,"U2 78L05",0,-6,12,"#333","middle")
+# C2 ceramic (pads 13,4 / 13,6)
+add(f'<line x1="{x(13)}" y1="{y(4)}" x2="{x(13)}" y2="{y(6)}" stroke="#555" stroke-width="3"/>')  # legs
+add(f'<rect x="{x(13)-17}" y="{y(5)-20}" width="34" height="40" rx="10" fill="#caa23a" opacity="0.92"/>')
+lbl(13,4,"C2 100nF",22,-10,12,"#7a5f10")
+# ATtiny DIP-8 (cols15/18, rows5-8)
+add(f'<rect x="{x(15)-14}" y="{y(5)-16}" width="{3*P+28}" height="{3*P+32}" rx="7" fill="#191919" opacity="0.88"/>')
+add(f'<path d="M {(x(15)+x(18))/2-14} {y(5)-16} a 14 14 0 0 0 28 0" fill="#f6f6f0"/>')  # notch
+add(f'<circle cx="{x(15)-4}" cy="{y(5)-4}" r="4" fill="#fff"/>')  # pin1 dot
+lbl(15,7,"ATtiny85",int(1.5*P),4,15,"#fff","middle")
+# Q1 BS170 vertical TO-92 (pads col22 rows6,7,8) — body bulges left
+to92_left(22,7); lbl(22,6,"Q1 BS170",int(0.5*P),-int(1.2*P),12,"#333")
+# R1 vertical (pads 20,8 top / 20,10 bottom)
+add(f'<rect x="{x(20)-11}" y="{y(8)+6}" width="22" height="{2*P-12}" rx="5" fill="#d8c48a" stroke="#8a6d20" stroke-width="1.5"/>')
+for by in (0.55,0.95,1.35): add(f'<line x1="{x(20)-11}" y1="{y(8)+6+by*P*0.62}" x2="{x(20)+11}" y2="{y(8)+6+by*P*0.62}" stroke="#7a4a1a" stroke-width="3"/>')
+lbl(20,9,"R1 100k",18,4,12,"#7a5c10")
 
-ly=H-26; lx=MARGIN
-for t,c in [("+12V",C_12V),("+12V after D1",C_VBAT),("+5V",C_5V),("GND",C_GND),("PB0→gate",C_GATE),("ISG signal",C_SIG)]:
-    add(f'<line x1="{lx}" y1="{ly}" x2="{lx+24}" y2="{ly}" stroke="{c}" stroke-width="7" stroke-linecap="round"/>')
-    add(f'<text x="{lx+30}" y="{ly+5}" font-size="14" fill="#222">{t}</text>')
-    lx+=len(t)*8.5+58
+# ---------- connected pads ----------
+for c,r,col in [(2,5,C_12V),(4,5,C_12V),
+                (5,5,C_VBAT),(7,5,C_VBAT),(9,5,C_VBAT),
+                (11,5,C_5V),(13,4,C_5V),(18,5,C_5V),
+                (2,7,C_GND),(7,7,C_GND),(10,5,C_GND),(13,6,C_GND),(15,8,C_GND),(20,10,C_GND),(22,8,C_GND),
+                (18,8,C_GATE),(20,8,C_GATE),(22,7,C_GATE),
+                (2,6,C_SIG),(22,6,C_SIG)]:
+    pad(c,r,col)
+# unconnected DIP socket pads
+for c,r in [(15,5),(15,6),(15,7),(18,6),(18,7)]: npad(c,r)
+
+# ---------- pin labels ----------
+lbl(2,5,"+12V",16,-10,11,C_12V); lbl(2,6,"ISG",16,-10,11,C_SIG); lbl(2,7,"GND",16,16,11,C_GND)
+lbl(9,5,"I",0,34,11,"#333","middle"); lbl(10,5,"G",0,34,11,"#333","middle"); lbl(11,5,"O",0,34,11,"#333","middle")
+lbl(18,5,"8·VCC",16,-10,10,C_5V); lbl(15,8,"4·GND",-16,18,10,C_GND,"end"); lbl(18,8,"5·PB0",16,18,10,C_GATE)
+lbl(22,6,"D",int(0.35*P),4,11,C_SIG); lbl(22,7,"G",int(0.35*P),4,11,C_GATE); lbl(22,8,"S",int(0.35*P),4,11,C_GND)
+
+# ---------- legend ----------
+lx=ML; ly=H-30
+for t,c in [("+12V",C_12V),("+12V after D1",C_VBAT),("+5V",C_5V),("GND",C_GND),("PB0→gate",C_GATE),("ISG",C_SIG)]:
+    add(f'<line x1="{lx}" y1="{ly}" x2="{lx+26}" y2="{ly}" stroke="{c}" stroke-width="8" stroke-linecap="round"/>')
+    add(f'<text x="{lx+32}" y="{ly+5}" font-size="14" fill="#222">{t}</text>')
+    lx+=len(t)*8.7+62
+
 add('</svg>')
 open("/tmp/proto_layout.svg","w").write("\n".join(svg))
 print("ok")

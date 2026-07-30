@@ -52,8 +52,8 @@ button press), then sleep until the key is turned off.
 - **Firmware:** `cd firmware && make` (needs `avr-gcc`/`avrdude`). See
   [`firmware/README.md`](firmware/README.md) for flashing and fuses.
 - **No PCB? Hand-solder it:** [`docs/protoboard.md`](docs/protoboard.md) has a crossing-free
-  wiring schematic and a hole-by-hole perfboard placement layout — the whole circuit fits a
-  ~36 × 18 mm corner.
+  wiring schematic and a hole-by-hole perfboard placement layout (also crossing-free) — the
+  whole circuit fits a ~58 × 25 mm corner of any perfboard.
 
 ## License
 [MIT](LICENSE) © Kubiq

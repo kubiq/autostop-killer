@@ -1,9 +1,10 @@
 # Building it on a 3×7 cm perfboard (hand-soldered)
 
-For a one-off you don't need the fabbed PCB — the whole circuit fits in a **15 × 8 hole
-corner (~36 × 18 mm)** of a standard **3 × 7 cm double-sided prototype board** (2.54 mm
-pitch, isolated round pads), so you can cut/snap the board down to size. Every pad is its
-own island, so **each connection is a jumper** you solder on the back.
+For a one-off you don't need the fabbed PCB — the whole circuit fits in a **~23 × 10 hole
+area (~58 × 25 mm)** of any **2.54 mm double-sided prototype board** with isolated round
+pads (a 9 × 15 cm board cut down works fine). The layout below is spread out on purpose so
+**no jumpers cross**. Every pad is its own island, so **each connection is a jumper** you
+solder on the back.
 
 ## Wiring schematic
 
@@ -20,10 +21,11 @@ junction / solder joint.*
 
 ![Perfboard layout](protoboard-layout.png)
 
-*Top view (component side). Colours = nets. The two **thick bare wires** are the power
-rails (GND along the bottom row, +5 V along the top); **every other coloured line is an
-insulated jumper** on the back — so the crossings you see (e.g. the blue ISG line passing
-the ground drops) are not shorts.*
+*Top view (component side), drawn to the hole grid — **no jumpers cross**. Colours = nets.
+The two **thick bare wires** are the power rails (GND across the middle, +5 V across the
+top); the **blue ISG jumper** runs right around the outside/bottom edge to J1. Every other
+coloured line is an insulated jumper on the back. Unconnected grey pads = spare DIP-socket
+holes.*
 
 ## Parts (same BOM as the PCB)
 | Ref | Part | Package on board |
@@ -37,18 +39,24 @@ the ground drops) are not shorts.*
 | R1 | 100 kΩ | ¼ W axial (stand it up vertically) |
 | J1 | 3-pin | header or screw terminal → car harness |
 
-## ⚠️ Watch the pinouts (flat side facing you, legs pointing down)
-- **78L05 (TO-92):** left→right = **OUT · GND · IN**
-- **BS170 (TO-92):** left→right = **D · G · S** (drain-gate-source — *mirror* of a 2N7000!)
+## ⚠️ Watch the pinouts — match the **pad labels in the layout**, not just left/right
+- **78L05 (TO-92):** the layout wants pins **IN · GND · OUT** left→right. On the part,
+  flat-side-facing-you / legs-down is **OUT · GND · IN**, so mount it with the **flat face
+  pointing up** (toward the +5 V rail) — i.e. rotated 180°. Confirm with its datasheet.
+- **BS170 (TO-92):** mounted **vertically** here — **D (top) · G (middle) · S (bottom)**,
+  per the D/G/S labels. Gate is always the middle leg; splay the D and S legs into the
+  top/bottom holes. (BS170 is the *mirror* of a 2N7000 — don't assume.)
 - **ATtiny85 DIP-8:** pin 1 (dot/notch) top-left. Pin 4 = GND, pin 5 = PB0, pin 8 = VCC.
+  The five grey pads are unused socket holes.
 - **SS34 (SMB):** it's surface-mount — lay it flat bridging two adjacent pads and solder
-  each end terminal to a pad. The **banded end = cathode** faces the +5 V regulator side.
+  each end terminal to a pad. The **banded end = cathode** faces the regulator (VBAT) side.
   (If you'd rather, any through-hole 1N58xx / SS34 axial diode drops straight in instead.)
 
 ## Solder order (easiest first)
-1. **Fit the two bare-wire rails first.** Strip a piece of solid-core wire and lay it flat
-   along the **bottom row = GND** and a shorter one along the **top row = +5 V**; tack every
-   pad it crosses. These give you a rail to drop grounds/power into.
+1. **Fit the two bare-wire rails first.** Strip solid-core wire and lay it flat along the
+   **GND rail (the long middle row)** and a shorter one along the **+5 V rail (upper row)**;
+   tack every pad it crosses. These give you a rail to drop grounds/power into. (The blue
+   **ISG** jumper runs later around the outside/bottom edge — leave the bottom rows clear.)
 2. **DIP-8 socket** for the ATtiny (cols shown; pin 1 top-left). Don't insert the chip yet.
 3. **TO-92 parts** (U2, Q1) and **R1** — bend legs into the holes shown, solder, trim.
 4. **Caps** (C1 watch polarity — stripe = −; C2 either way) and **D1** (band toward +5 V).
