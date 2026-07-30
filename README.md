@@ -37,6 +37,7 @@ button press), then sleep until the key is turned off.
 | [`INSTALL.md`](INSTALL.md) | How to wire it into the car (tap points, connectors) |
 | [`firmware/`](firmware/) | ATtiny85 firmware — bare-metal C + Makefile, and an Arduino sketch |
 | [`kicad/`](kicad/) | KiCad 10 schematic + routed PCB (33×34 mm, 2-layer), BOM, generator |
+| [`docs/protoboard.md`](docs/protoboard.md) | Hand-build on a perfboard — wiring schematic + placement layout |
 
 ## Quick specs
 - **MCU:** ATtiny85 @ 1 MHz (internal RC)
@@ -50,6 +51,9 @@ button press), then sleep until the key is turned off.
   board (`kicad-cli pcb export gerbers ...`).
 - **Firmware:** `cd firmware && make` (needs `avr-gcc`/`avrdude`). See
   [`firmware/README.md`](firmware/README.md) for flashing and fuses.
+- **No PCB? Hand-solder it:** [`docs/protoboard.md`](docs/protoboard.md) has a crossing-free
+  wiring schematic and a hole-by-hole perfboard placement layout — the whole circuit fits a
+  ~36 × 18 mm corner.
 
 ## License
 [MIT](LICENSE) © Kubiq
