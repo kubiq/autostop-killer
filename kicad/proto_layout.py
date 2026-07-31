@@ -44,7 +44,7 @@ rail(2,22,10,C_GND); add(f'<text x="{x(2)}" y="{y(10)+30}" font-size="14" fill="
 # ---------- net jumpers (drawn under component bodies) ----------
 # +12V
 polyc([(2,5),(4,5)],C_12V)
-# VBAT
+# VBAT  (D1 cathode -> C1+ -> U2 IN, all on row5 — IN is U2's left pin, no crossing)
 polyc([(5,5),(9,5)],C_VBAT)
 # +5V risers
 polyc([(11,5),(11,3)],C_5V); polyc([(13,4),(13,3)],C_5V); polyc([(18,5),(18,3)],C_5V)
@@ -78,8 +78,11 @@ add(f'<line x1="{cx}" y1="{y(5)}" x2="{cx}" y2="{y(7)}" stroke="#555" stroke-wid
 add(f'<circle cx="{cx}" cy="{cy}" r="{0.86*P}" fill="#26408f" opacity="0.9"/>')
 add(f'<path d="M {cx-0.86*P} {cy} A {0.86*P} {0.86*P} 0 0 0 {cx+0.86*P} {cy} Z" fill="#16266a" opacity="0.92"/>')  # - half
 lbl(7,5,"+",-4,-15,15,"#dfe6ff","middle"); lbl(7,7,"C1 100µF",-6,44,12,"#26408f","middle")
-# U2 78L05 TO-92 (pads 9,10,11 row5)
-to92_up(10,5); lbl(10,4,"U2 78L05",0,-6,12,"#333","middle")
+# U2 78L05 TO-92 seen from top — round body, FLAT edge marked on the far (up) side
+cxu,cyu=x(10),y(5)-0.30*P
+add(f'<circle cx="{cxu}" cy="{cyu}" r="{0.78*P}" fill="#3b3b3b" opacity="0.82"/>')
+add(f'<rect x="{cxu-0.72*P}" y="{cyu-0.78*P}" width="{1.44*P}" height="7" rx="2" fill="#0c0c0c"/>')  # flat edge = faces away
+lbl(10,4,"U2 78L05",0,-20,12,"#333","middle")
 # C2 ceramic (pads 13,4 / 13,6)
 add(f'<line x1="{x(13)}" y1="{y(4)}" x2="{x(13)}" y2="{y(6)}" stroke="#555" stroke-width="3"/>')  # legs
 add(f'<rect x="{x(13)-17}" y="{y(5)-20}" width="34" height="40" rx="10" fill="#caa23a" opacity="0.92"/>')
@@ -109,7 +112,8 @@ for c,r in [(15,5),(15,6),(15,7),(18,6),(18,7)]: npad(c,r)
 
 # ---------- pin labels ----------
 lbl(2,5,"+12V",16,-10,11,C_12V); lbl(2,6,"ISG",16,-10,11,C_SIG); lbl(2,7,"GND",16,16,11,C_GND)
-lbl(9,5,"I",0,34,11,"#333","middle"); lbl(10,5,"G",0,34,11,"#333","middle"); lbl(11,5,"O",0,34,11,"#333","middle")
+lbl(9,5,"IN",0,34,10,"#333","middle"); lbl(10,5,"GND",0,34,10,"#333","middle"); lbl(11,5,"OUT",0,34,10,"#333","middle")
+add(f'<text x="{x(10)}" y="{y(5)+54}" font-size="10.5" fill="#b00000" text-anchor="middle" font-weight="bold">78L05 — flat side AWAY</text>')
 lbl(18,5,"8·VCC",16,-10,10,C_5V); lbl(15,8,"4·GND",-16,18,10,C_GND,"end"); lbl(18,8,"5·PB0",16,18,10,C_GATE)
 lbl(22,6,"D",int(0.35*P),4,11,C_SIG); lbl(22,7,"G",int(0.35*P),4,11,C_GATE); lbl(22,8,"S",int(0.35*P),4,11,C_GND)
 

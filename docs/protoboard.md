@@ -40,9 +40,12 @@ holes.*
 | J1 | 3-pin | header or screw terminal → car harness |
 
 ## ⚠️ Watch the pinouts — match the **pad labels in the layout**, not just left/right
-- **78L05 (TO-92):** the layout wants pins **IN · GND · OUT** left→right. On the part,
-  flat-side-facing-you / legs-down is **OUT · GND · IN**, so mount it with the **flat face
-  pointing up** (toward the +5 V rail) — i.e. rotated 180°. Confirm with its datasheet.
+- **🔴 78L05 (TO-92) — getting this backwards dumps 12 V onto the ATtiny and kills it.**
+  The layout puts the pins **IN · GND · OUT** left→right, so **IN sits on the left, next to
+  C1** (that's the natural direction — 12 V flows in from C1, 5 V flows out to the chip).
+  On the part itself, flat-facing-you / legs-down is **OUT · GND · IN**, so here the **flat
+  face points away from you** (rounded side toward you). Sanity check against the datasheet,
+  and **always do the 5 V test in step 7 below before inserting the chip.**
 - **BS170 (TO-92):** mounted **vertically** here — **D (top) · G (middle) · S (bottom)**,
   per the D/G/S labels. Gate is always the middle leg; splay the D and S legs into the
   top/bottom holes. (BS170 is the *mirror* of a 2N7000 — don't assume.)
@@ -62,9 +65,13 @@ holes.*
 4. **Caps** (C1 watch polarity — stripe = −; C2 either way) and **D1** (band toward +5 V).
 5. **J1** header on the left edge.
 6. **Run the insulated jumpers** per the colour map below.
-7. Insert the **programmed ATtiny**, power with 12 V (or bench 12 V) on J1, and confirm the
-   ISG-drive behaviour (same one-pulse-after-~6 s you saw on the LED test — you can clip the
-   LED+330 Ω from PB0/pin 5 to GND again to watch it).
+7. **🔴 5 V test — chip still OUT of the socket.** Apply 12 V to J1 and measure the empty
+   socket's **pin 8 (VCC) → pin 4 (GND)**. It **must read ~5.0 V**. If it reads ~11–12 V,
+   U2 is in backwards (or bridged) — fix it *before* the chip goes in. A current-limited
+   bench supply (~100 mA) here saves parts. Also confirm nothing gets hot.
+8. Only once you see 5.0 V, insert the **programmed ATtiny**, power up, and confirm the
+   ISG-drive behaviour (same one-pulse-after-~6 s you saw on the LED test — clip the
+   LED + 330 Ω from PB0/pin 5 to GND again to watch it).
 
 ## The nets (what each jumper connects)
 Solder a wire joining **all** the points listed on each line:
