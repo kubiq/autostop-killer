@@ -1,8 +1,10 @@
 # Installation / wiring — autostop-killer (Hyundai i30N 2023 FL)
 
-Install the device as a **plug-in module**, not hardwired — so you can unplug it any time
-to restore 100% stock behaviour (e.g. for a dealer/warranty visit). The board (J1) carries
-a 3-pin connector; a short pigtail harness runs to three tap points in the car.
+Install the device as a **removable module**, not hardwired — so you can disconnect it any
+time to restore 100% stock behaviour (e.g. for a dealer/warranty visit). The board (J1) is a
+**3-pole 5 mm screw terminal**; a short pigtail harness screws into it and runs to three tap
+points in the car. For quick unplugging, put an inline connector partway along that pigtail
+(so you unplug at the connector rather than unscrewing three wires each time).
 
 ## The three connections
 
@@ -34,12 +36,14 @@ a 3-pin connector; a short pigtail harness runs to three tap points in the car.
   "ISG delete harness"); otherwise harder to source.
 
 ## Connector on the device
-For a car (vibration, heat) use a **locking 3-pin connector** rather than bare pins:
-- **JST-XH (2.5 mm)** — cheap, common, semi-locking. Fine for interior trim.
-- **Molex Micro-Fit 3.0** — positive lock, a bit bigger; nicer if you want it bulletproof.
-
-(The board currently has a plain 2.54 mm pin header — works with a Dupont plug but doesn't
-lock. A right-angle locking connector exiting the board edge is better buried in trim.)
+The board uses a **KLS 300-5.00-03P screw terminal** (5 mm pitch, 3-pole, 90° wire entry,
+16 A/250 V) on the left edge — wires clamp under screws, which holds up well to vibration
+and heat and needs no crimping. Strip ~6 mm, insert, tighten; give a gentle tug to confirm.
+- Pin order at the terminal (top→bottom): **1 = +12 V, 2 = GND, 3 = ISG** — match the
+  silkscreen, and see the board render / `bom.csv`.
+- Use **ferrules** on stranded wire for the most reliable clamp (optional but nicer).
+- For a quick-release, don't rely on unscrewing — put a **locking inline connector**
+  (JST-XH / Molex Micro-Fit) partway down the pigtail instead.
 
 ## Final tips
 - Keep the **1 A inline fuse** on the +12 V leg (or rely on the add-a-fuse tap).

@@ -11,7 +11,7 @@ Unplug the module and the car behaves 100% stock.
 |:---:|:---:|
 | ![PCB top](docs/pcb-3d.png) | ![PCB bottom](docs/pcb-3d-bottom.png) |
 
-*33 × 34 mm, 2-layer, packed to hide behind the trim.*
+*38.9 × 34 mm, 2-layer, 1.0 mm traces, 3-pole screw terminal for the car harness.*
 
 > ⚠️ **Disclaimer**
 > This is an auto start-stop **defeat device** for personal use on your own vehicle.
@@ -36,19 +36,22 @@ button press), then sleep until the key is turned off.
 | [`PLAN.md`](PLAN.md) | Full design: approach, BOM, schematic, theory |
 | [`INSTALL.md`](INSTALL.md) | How to wire it into the car (tap points, connectors) |
 | [`firmware/`](firmware/) | ATtiny85 firmware — bare-metal C + Makefile, and an Arduino sketch |
-| [`kicad/`](kicad/) | KiCad 10 schematic + routed PCB (33×34 mm, 2-layer), BOM, generator |
+| [`kicad/`](kicad/) | KiCad 10 schematic + routed PCB (38.9×34 mm, 2-layer), BOM, generator |
 | [`docs/protoboard.md`](docs/protoboard.md) | Hand-build on a perfboard — wiring schematic + placement layout |
 
 ## Quick specs
 - **MCU:** ATtiny85 @ 1 MHz (internal RC)
-- **Board:** 33 × 34 mm, 2-layer, mostly through-hole (one SMB diode) — small enough to hide in trim
-- **Parts:** ATtiny85, 78L05, BS170, SS34, caps + resistor, 3-pin connector (8 parts on board) + an inline 1 A fuse
+- **Board:** 38.9 × 34 mm, 2-layer, mostly through-hole (one SMB diode), 1.0 mm traces
+- **Parts:** ATtiny85, 78L05, BS170, SS34, caps + resistor, 3-pole screw terminal (8 parts on board) + an inline 1 A fuse
 - Reverse-polarity protected; runs off switched 12 V
 
 ## Building it
-- **PCB/Gerbers:** open `kicad/autostop-killer.kicad_pcb`, or regenerate everything with
-  `python3 kicad/gen.py` (needs KiCad 10). Gerbers aren't committed — export them from the
-  board (`kicad-cli pcb export gerbers ...`).
+- **PCB/Gerbers:** open `kicad/autostop-killer.kicad_pcb`. Gerbers are build artifacts
+  (`kicad/gerbers/` is gitignored) — export them with
+  `kicad-cli pcb export gerbers -o kicad/gerbers/ kicad/autostop-killer.kicad_pcb` (+ `export
+  drill`) and zip for the fab. The PCB was finished interactively in KiCad, so **don't**
+  rebuild it with `gen.py` (that would clobber the routing — see `kicad/README.md`); `gen.py`
+  is still for regenerating the schematic/BOM.
 - **Firmware:** `cd firmware && make` (needs `avr-gcc`/`avrdude`). See
   [`firmware/README.md`](firmware/README.md) for flashing and fuses.
 - **No PCB? Hand-solder it:** [`docs/protoboard.md`](docs/protoboard.md) has a crossing-free

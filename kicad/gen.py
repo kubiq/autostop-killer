@@ -71,7 +71,9 @@ COMPS = [
     # Lean car-grade design: reverse-polarity diode + bulk/decoupling caps,
     # one N-MOSFET as the button switch. 1A inline fuse is OFF-BOARD (in the wire).
     C("Connector_Generic", "Conn_01x03", "J1", "12V/GND/ISG",
-      "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", (0,0),
+      # KLS 300-5.00-03P screw terminal (5mm pitch, 3-pole, 90deg wire entry).
+      # Generic match = MaiXu MX126-5.0-03P: 1.3mm drills, 2.8mm pads, 15.5x7.8mm body.
+      "TerminalBlock:TerminalBlock_MaiXu_MX126-5.0-03P_1x03_P5.00mm", (0,0),
       {"1": "+12V_IGN", "2": "GND", "3": "ISG_SIGNAL"}),
     C("Device", "D", "D1", "SS34", "Diode_SMD:D_SMB", (0,0),
       {"@A": "+12V_IGN", "@K": "V12"}),
@@ -231,31 +233,34 @@ print("wrote bom.csv")
 # ---------- PCB via pcbnew (placed + routed; GND = B.Cu pour) ----------
 # centre mm, rotation deg. Passives vertical so signal pads face the routing
 # channel and GND pads face the pour. Signal flow L->R across the top.
+# J1 is now a 5mm 3-pole screw terminal (16.5mm courtyard) — it needs a dedicated
+# left strip, so the electronics are shifted right by DX and the board grows to suit.
+# Final placement/routing is meant to be polished interactively in KiCad.
+DX = 13
 PLACE = {
-    "J1": (1.5, 5,  0),
-    "D1": (7.5, 5,  180),
-    "C1": (15, 5,  270),
-    "U2": (22, 7,  90),
-    "C2": (28, 14, 270),
-    "U1": (8,  15, 0),
-    "Q1": (22, 26, 0),
-    "R1": (6,  30, 0),
+    "J1": (6.5, 20, 270),          # screw terminal, LEFT edge, wires exit left (-X)
+    "D1": (7.5 + DX, 5,  180),
+    "C1": (15  + DX, 5,  270),
+    "U2": (22  + DX, 7,  90),
+    "C2": (28  + DX, 14, 270),
+    "U1": (8   + DX, 15, 0),
+    "Q1": (22  + DX, 26, 0),
+    "R1": (6   + DX, 30, 0),
 }
-BOARD = (0, 0, 33, 34)   # ox, oy, W, H  (snug — packed to hide in trim)
+BOARD = (0, 0, 33 + DX + 1, 34)   # ox, oy, W, H  (grew left strip for the terminal)
 
 # Signal routes as polylines. Each point is a pad ("ref","pad") or ("xy",x,y).
 # (net, width_mm, layer "F"/"B", points). Designed from the dumped pad coords.
+# NOTE: the two J1 nets (+12V_IGN, ISG_SIGNAL) are intentionally left UNROUTED —
+# route them to the terminal block's final position by hand in KiCad. J1.2 (GND)
+# connects through the B.Cu pour automatically. All xy waypoints shifted by DX.
 ROUTES = [
-    ("+12V_IGN", 0.5, "F", [("J1","1"), ("D1","2")]),
     # approach U2.3 (V12, top pad) from the left at its own y — +5V/GND sit below
-    ("V12",      0.5, "F", [("D1","1"), ("C1","1"), ("xy",15,4.46), ("U2","3")]),
+    ("V12",      0.5, "F", [("D1","1"), ("C1","1"), ("xy",15+DX,4.46), ("U2","3")]),
     ("+5V",      0.5, "F", [("U2","1"), ("C2","1"), ("U1","8")]),
     # drop Q1.2 below the parts, then sweep left under R1 to R1.1
-    ("ISG_DRIVE",0.4, "F", [("U1","5"), ("xy",23.27,22.62), ("Q1","2"),
-                           ("xy",23.27,32), ("xy",6,32), ("R1","1")]),
-    # ISG_SIGNAL on the BOTTOM layer (both pads are THT) up the right side to J1.3,
-    # keeping the top layer uncongested. BS170 drain = pad 1 (at x=22).
-    ("ISG_SIGNAL",0.4,"B", [("Q1","1"), ("xy",22,10.08), ("J1","3")]),
+    ("ISG_DRIVE",0.4, "F", [("U1","5"), ("xy",23.27+DX,22.62), ("Q1","2"),
+                           ("xy",23.27+DX,32), ("xy",6+DX,32), ("R1","1")]),
 ]
 
 try:
@@ -335,7 +340,7 @@ try:
         s.SetCenter(VEC(MM(cx), MM(cy))); s.SetEnd(VEC(MM(cx + r), MM(cy)))
         s.SetLayer(pcbnew.F_SilkS); s.SetWidth(MM(w)); board.Add(s)
 
-    cox, coy = 5.0, 9.2          # car origin (top-left of its 13.5 x 3.9 box)
+    cox, coy = 5.0 + DX, 8.2     # car origin (top-left of its 13.5 x 3.9 box)
     body = [(0,3.0),(0,2.3),(1.5,2.3),(3.0,0.8),(6.5,0.8),
             (8.5,2.3),(13.5,2.3),(13.5,3.0),(0,3.0)]
     for a, b in zip(body, body[1:]):
@@ -347,7 +352,7 @@ try:
     sig = pcbnew.PCB_TEXT(board)
     sig.SetText("by Kubiq")
     sig.SetLayer(pcbnew.F_SilkS)
-    sig.SetPosition(VEC(MM(29.0), MM(30.0)))
+    sig.SetPosition(VEC(MM(33.0), MM(31.5)))
     sig.SetTextSize(VEC(MM(0.9), MM(0.9)))
     sig.SetTextThickness(MM(0.15))
     board.Add(sig)

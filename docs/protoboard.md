@@ -37,7 +37,13 @@ holes.*
 | C1 | 100 µF / ≥25 V | radial electrolytic |
 | C2 | 100 nF | ceramic |
 | R1 | 100 kΩ | ¼ W axial (stand it up vertically) |
-| J1 | 3-pin | header or screw terminal → car harness |
+| J1 | 3-pin | 2.54 mm header or screw terminal → car harness (see note) |
+
+> **J1 on perfboard — mind the pitch.** The fabbed PCB uses a **5.00 mm** screw terminal
+> (KLS 300-5.00-03P), but **5.00 mm doesn't land on the 2.54 mm perfboard grid** (2 × 2.54 =
+> 5.08 mm). For a hand-build use a **2.54 mm** part instead — a 2-/3-way **5.08 mm** terminal
+> block *can* be forced into the 0.1″ grid (0.08 mm/pole is within lead flex), or just use a
+> **2.54 mm pin header / screw terminal**. Pin order stays **1 = +12 V, 2 = GND, 3 = ISG**.
 
 ## ⚠️ Watch the pinouts — match the **pad labels in the layout**, not just left/right
 - **🔴 78L05 (TO-92) — getting this backwards dumps 12 V onto the ATtiny and kills it.**
@@ -72,6 +78,43 @@ holes.*
 8. Only once you see 5.0 V, insert the **programmed ATtiny**, power up, and confirm the
    ISG-drive behaviour (same one-pulse-after-~6 s you saw on the LED test — clip the
    LED + 330 Ω from PB0/pin 5 to GND again to watch it).
+
+## 🔧 If it doesn't blink — troubleshooting (bring-up checklist)
+
+Work top-down; each step rules out a whole chunk of the circuit. The signal chain is
+**12 V → D1 → C1 → U2 (5 V) → U1 VCC → (6 s) → PB0 pulse → Q1 gate → Q1 drain → ISG**.
+
+1. **5 V rail present?** With the **ATtiny out of the socket**, apply 12 V and measure
+   **socket pin 8 → pin 4 = ~5.0 V** (not just at U2 — this also checks the `U2 OUT → pin 8`
+   jumper). ~12 V here = U2 backwards/bridged (see the red-flag note above); 0 V = broken
+   VCC jumper or dead U2. Fix before inserting the chip.
+2. **Chip alive + actually programmed?** Read it over ISP (see `../firmware/README.md`):
+   `avrdude -c stk500v1 -p t85 -P <port> -b 19200 -v`.
+   - **`Device signature = 1E 93 0B`** → the silicon is alive. **But note: the signature
+     reads fine on a blank or corrupted chip too — it does NOT mean firmware is present.**
+     If you're unsure, just reflash (`make fuses … && make flash …`). A "no blink" chip is
+     very often simply unprogrammed, not dead.
+   - **won't read** → check ISP wiring / pin-1 orientation / the 10 µF RESET cap first; if
+     wiring is confirmed good, the chip is dead — swap it.
+3. **RESET not held low?** The chip only runs with **pin 1 (RESET) high** (internal pull-up
+   handles this — leave it floating). If **any ISP wire is still connected — especially
+   D10 → pin 1 — the programmer holds RESET low and the chip never runs.** Unplug the ISP
+   harness fully before expecting it to run.
+4. **Is PB0 pulsing?** Scope/meter **socket pin 5 (PB0) → GND**: ~5 V for **~0.7 s, once,
+   ~6 s after power-on**, then nothing. Remember it's **one pulse per power-up** — power-cycle
+   to re-arm; a DMM barely catches a 0.7 s blip.
+5. **Gate driven?** Probe **Q1 middle leg (gate) → GND** — you should see the same 5 V spike.
+   Present = the `PB0 → gate` jumper is good. **R1 (100 kΩ) is a pull-down from the gate node
+   to GND, *not* in series** — so measuring "after R1" reads GND/no pulse *by design*; that's
+   not a fault.
+6. **Switch switching?** Q1's **drain floats** with nothing on the ISG line, so it shows
+   nothing on its own — **give it a load**. Clip from the **board's own +5 V rail**:
+   `+5V → LED → 330 Ω → Q1 drain` (or a 1–10 kΩ pull-up `+5V → drain`). On the pulse the
+   **LED blinks / the drain drops to ~0 V** = Q1 is pulling ISG to ground = success. In the
+   car this load isn't needed — the factory ISG line has its own pull-up.
+
+> **LED test polarity:** clip **PB0 (or drain) → LED anode**, then **cathode → 330 Ω → GND**.
+> Backwards = no light even with a perfect signal — the #1 false "it's dead".
 
 ## The nets (what each jumper connects)
 Solder a wire joining **all** the points listed on each line:

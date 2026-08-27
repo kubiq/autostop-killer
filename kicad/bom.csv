@@ -2,7 +2,7 @@ Ref,Value,Footprint,Lib:Symbol
 C1,100uF/35V,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,Device:C_Polarized
 C2,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,Device:C
 D1,SS34,Diode_SMD:D_SMB,Device:D
-J1,12V/GND/ISG,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,Connector_Generic:Conn_01x03
+J1,12V/GND/ISG,TerminalBlock:TerminalBlock_MaiXu_MX126-5.0-03P_1x03_P5.00mm,Connector_Generic:Conn_01x03
 Q1,BS170,Package_TO_SOT_THT:TO-92_Inline,Transistor_FET:BS170
 R1,100k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Device:R
 U1,ATtiny85-20PU,Package_DIP:DIP-8_W7.62mm,MCU_Microchip_ATtiny:ATtiny85-20P
