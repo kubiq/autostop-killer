@@ -89,7 +89,6 @@
 		)
 		(capping no)
 		(filling no)
-		(zone_defaults)
 		(pcbplotparams
 			(layerselection 0x00000000_00000000_55555555_5755f5ff)
 			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
@@ -136,7 +135,6 @@
 		(property "Reference" "C2"
 			(at 2.5 -2.5 270)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "1ae263f3-2e96-4429-b57a-df2665275a0e")
 			(effects
 				(font
@@ -326,7 +324,6 @@
 		(property "Reference" "D1"
 			(at 0 -3 180)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "3597eab0-41ad-4cba-ac10-23888c04ffab")
 			(effects
 				(font
@@ -594,7 +591,6 @@
 		(property "Reference" "C1"
 			(at 1.25 -4.4 270)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "b6d74660-def8-449f-8f9d-8e5a3a90bfe7")
 			(effects
 				(font
@@ -2116,7 +2112,6 @@
 		(property "Reference" "U2"
 			(at 1.27 -3.56 90)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "147dc1ac-0f6d-4c61-bb15-791ad85cd715")
 			(effects
 				(font
@@ -2329,7 +2324,6 @@
 		(property "Reference" "Q1"
 			(at 1.27 -3.56 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "027257ab-6fee-4ba2-be0e-5421b6c57aa2")
 			(effects
 				(font
@@ -2542,7 +2536,6 @@
 		(property "Reference" "R1"
 			(at 3.81 -2.37 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "51d0f9ae-94f5-4ef0-8c8f-cb7437ac916a")
 			(effects
 				(font
@@ -2752,7 +2745,6 @@
 		(property "Reference" "U1"
 			(at 3.81 -2.33 0)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "eb9a9e00-53b6-44ab-8966-a891055fd5f9")
 			(effects
 				(font
@@ -3038,7 +3030,6 @@
 		(property "Reference" "J1"
 			(at 4.75 -5.12 270)
 			(layer "F.SilkS")
-			(hide yes)
 			(uuid "b9ab3890-3f6b-44ca-87f5-dcbf72f51cde")
 			(effects
 				(font
