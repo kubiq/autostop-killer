@@ -19,10 +19,10 @@ Unplug the module and the car behaves 100% stock.
 > economy figures, or warranty. You install and use it **entirely at your own risk** — check
 > your local regulations first. The authors accept no liability (see [LICENSE](LICENSE)).
 >
-> **Status: design only — not yet built or tested in a vehicle.** The schematic and PCB are
-> complete and pass KiCad DRC (0 violations), and the firmware compiles against standard
-> avr-libc, but nothing here has been physically assembled or road-tested. Verify the ISG
-> button wiring with a multimeter before connecting anything.
+> **Status: built and road-tested.** The board has been assembled, the ATtiny flashed, and
+> the module installed in the i30N and confirmed working. The schematic and PCB pass KiCad
+> DRC (0 violations) and the firmware builds against standard avr-libc. If you build your
+> own, verify the ISG button wiring with a multimeter before connecting anything.
 
 ## How it works
 The i30N's ISG button is a momentary switch that pulls a ~5 V signal line to ground, and the
